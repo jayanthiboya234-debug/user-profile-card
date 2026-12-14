@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile Card Generator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>User Profile Card Generator</h1>
+
+    <form id="profileForm">
+
+        <input type="text" id="name"
+        placeholder="Enter your name" required>
+
+        <textarea id="bio"
+        placeholder="Enter your bio" required></textarea>
+
+        <input type="url" id="image"
+        placeholder="Enter HTTPS image URL" required>
+
+        <button type="submit">Generate Profile</button>
+
+    </form>
+
+    <p id="error"></p>
+
+    <div id="card" class="card"></div>
+
+</div>
+
+<script>
+document.getElementById("profileForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const response = await fetch("/profile", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            bio: document.getElementById("bio").value,
+            image: document.getElementById("image").value
+        })
+    });
+
+    const data = await response.json();
+
+    const error = document.getElementById("error");
+    const card = document.getElementById("card");
+
+    if (!response.ok) {
+        error.textContent = data.error;
+        card.innerHTML = "";
+        return;
+    }
+
+    error.textContent = "";
+
+    card.innerHTML = `
+        <img src="${data.image}" alt="Profile">
+        <h2></h2>
+        <p></p>
+    `;
+
+    card.querySelector("h2").textContent = data.name;
+    card.querySelector("p").textContent = data.bio;
+});
+</script>
+
+</body>
+</html>
